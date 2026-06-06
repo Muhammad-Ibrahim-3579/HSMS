@@ -1,0 +1,70 @@
+﻿@model HSMS.Models.JobReport
+
+@{
+    ViewData["Title"] = "File Job Report";
+    ViewData["Subtitle"] = "Document completed work and QC result";
+    ViewData["ActivePage"] = "Execution";
+}
+
+@section TopbarActions {
+    <a asp-action="Index" class="btn">← Back</a>
+}
+
+<div class="card">
+    <div class="card-header"><div class="card-title">Job Report</div></div>
+    <form asp-action="Create" method="post">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Dispatch <span style="color:var(--accent)">*</span></label>
+                <select asp-for="DispatchId" asp-items="ViewBag.Dispatches">
+                    <option value="">— Select Dispatch —</option>
+                </select>
+                <span asp-validation-for="DispatchId" class="field-validation-error"></span>
+            </div>
+            <div class="form-group">
+                <label>Time Taken (minutes) <span style="color:var(--accent)">*</span></label>
+                <input asp-for="TimeTakenMinutes" type="number" placeholder="90" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Problem Reported</label>
+            <textarea asp-for="ProblemReported" placeholder="What problem was reported by customer…"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Root Cause Found</label>
+            <textarea asp-for="RootCauseFound" placeholder="What was the actual root cause…"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Work Done <span style="color:var(--accent)">*</span></label>
+            <textarea asp-for="WorkDone" placeholder="Describe all work performed…"></textarea>
+            <span asp-validation-for="WorkDone" class="field-validation-error"></span>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>QC Method</label>
+                <select asp-for="QcMethod">
+                    <option>Function Test</option>
+                    <option>Before/After Photos</option>
+                    <option>Leak Test</option>
+                    <option>WhatsApp Checklist</option>
+                    <option>Area Measurement</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>QC Result</label>
+                <select asp-for="QcResult">
+                    <option>Passed</option>
+                    <option>Failed</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Worker Remarks</label>
+            <textarea asp-for="WorkerRemarks" placeholder="Optional future recommendations…"></textarea>
+        </div>
+        <div class="form-actions">
+            <a asp-action="Index" class="btn">Cancel</a>
+            <button type="submit" class="btn btn-accent">Submit Job Report →</button>
+        </div>
+    </form>
+</div>

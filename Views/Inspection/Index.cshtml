@@ -1,0 +1,77 @@
+﻿@model List<HSMS.Models.InspectionReport>
+
+@{
+    ViewData["Title"] = "Inspection";
+    ViewData["Subtitle"] = "Two inspectors per visit · 30-minute slot";
+    ViewData["ActivePage"] = "Inspection";
+}
+
+@section TopbarActions {
+    <a asp-action="Create" class="btn btn-accent">+ File Report</a>
+}
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Request</th>
+                <th>Customer</th>
+                <th>Inspector 1</th>
+                <th>Inspector 2</th>
+                <th>Date</th>
+                <th>Severity</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="8">
+                        <div class="empty">
+                            <div class="empty-icon">🔍</div>
+                            No inspection reports yet.
+                        </div>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="mono">INS-@r.InspectionId.ToString().PadLeft(4, '0')</td>
+                        <td class="mono">REQ-@r.RequestId.ToString().PadLeft(4, '0')</td>
+                        <td style="font-weight:600">@(r.ServiceRequest?.Customer?.FullName ?? "—")</td>
+                        <td>@(r.Inspector1?.FullName ?? "—")</td>
+                        <td>@(r.Inspector2?.FullName ?? "—")</td>
+                        <td class="mono">@r.InspectionDate.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            @switch (r.Severity)
+                            {
+                                case "Major":
+                                    <span class="badge badge-cancelled">Major</span>
+                                    break;
+                                case "Moderate":
+                                    <span class="badge badge-pending">Moderate</span>
+                                    break;
+                                default:
+                                    <span class="badge badge-active">Minor</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:6px">
+                                <a asp-action="Edit" asp-route-id="@r.InspectionId" class="btn btn-sm">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@r.InspectionId"
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Delete this report?')">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

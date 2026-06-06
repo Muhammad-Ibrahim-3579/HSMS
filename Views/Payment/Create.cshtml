@@ -1,0 +1,50 @@
+﻿@model HSMS.Models.Payment
+
+@{
+    ViewData["Title"] = "Collect Payment";
+    ViewData["Subtitle"] = "Record payment and issue invoice";
+    ViewData["ActivePage"] = "Payment";
+}
+
+@section TopbarActions {
+    <a asp-action="Index" class="btn">← Back</a>
+}
+
+<div class="card">
+    <div class="card-header"><div class="card-title">Payment Details</div></div>
+    <form asp-action="Create" method="post">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Job Report <span style="color:var(--accent)">*</span></label>
+                <select asp-for="JobId" asp-items="ViewBag.Jobs">
+                    <option value="">— Select Job —</option>
+                </select>
+                <span asp-validation-for="JobId" class="field-validation-error"></span>
+            </div>
+            <div class="form-group">
+                <label>Amount (PKR) <span style="color:var(--accent)">*</span></label>
+                <input asp-for="Amount" type="number" placeholder="8500" step="100" />
+                <span asp-validation-for="Amount" class="field-validation-error"></span>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Payment Method</label>
+                <select asp-for="PaymentMethod">
+                    <option>Cash</option>
+                    <option>JazzCash</option>
+                    <option>Easypaisa</option>
+                    <option>Bank Transfer</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Warranty (days)</label>
+                <input asp-for="WarrantyDays" type="number" value="30" />
+            </div>
+        </div>
+        <div class="form-actions">
+            <a asp-action="Index" class="btn">Cancel</a>
+            <button type="submit" class="btn btn-accent">Collect Payment & Issue Invoice →</button>
+        </div>
+    </form>
+</div>

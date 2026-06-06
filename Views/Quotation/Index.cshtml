@@ -1,0 +1,73 @@
+﻿@model List<HSMS.Models.Quotation>
+
+@{
+    ViewData["Title"] = "Quotation";
+    ViewData["Subtitle"] = "Cost estimates · Customer approval workflow";
+    ViewData["ActivePage"] = "Quotation";
+}
+
+@section TopbarActions {
+    <a asp-action="Create" class="btn btn-accent">+ New Quotation</a>
+}
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Inspection</th>
+                <th>Customer</th>
+                <th>Cost (PKR)</th>
+                <th>Hours</th>
+                <th>Created</th>
+                <th>Approval</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="8"><div class="empty"><div class="empty-icon">📄</div>No quotations yet.</div></td></tr>
+            }
+            else
+            {
+                @foreach (var q in Model)
+                {
+                    <tr>
+                        <td class="mono">QT-@q.QuotationId.ToString().PadLeft(4, '0')</td>
+                        <td class="mono">INS-@q.InspectionId.ToString().PadLeft(4, '0')</td>
+                        <td style="font-weight:600">@(q.InspectionReport?.ServiceRequest?.Customer?.FullName ?? "—")</td>
+                        <td class="mono">@q.EstimatedCost.ToString("N0")</td>
+                        <td class="mono">@q.EstimatedTimeHours h</td>
+                        <td class="mono">@q.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            @switch (q.CustomerApproval)
+                            {
+                                case "Approved":
+                                    <span class="badge badge-approved">Approved</span>
+                                    break;
+                                case "Rejected":
+                                    <span class="badge badge-cancelled">Rejected</span>
+                                    break;
+                                default:
+                                    <span class="badge badge-pending">Pending</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:6px">
+                                @if (q.CustomerApproval == "Pending")
+                                {
+                                    <a asp-action="Approve" asp-route-id="@q.QuotationId" class="btn btn-sm btn-accent">Approve</a>
+                                    <a asp-action="Reject" asp-route-id="@q.QuotationId" class="btn btn-sm btn-danger"
+                                       onclick="return confirm('Reject this quotation?')">Reject</a>
+                                }
+                                <a asp-action="Edit" asp-route-id="@q.QuotationId" class="btn btn-sm">Edit</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

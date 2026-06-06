@@ -1,0 +1,65 @@
+﻿@model List<HSMS.Models.Procurement>
+
+@{
+    ViewData["Title"] = "Procurement";
+    ViewData["Subtitle"] = "Materials management · Stock verification";
+    ViewData["ActivePage"] = "Procurement";
+}
+
+@section TopbarActions {
+    <a asp-action="Create" class="btn btn-accent">+ Add Material</a>
+}
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Quotation</th>
+                <th>Material</th>
+                <th>Qty</th>
+                <th>Unit</th>
+                <th>In Stock</th>
+                <th>Cost (PKR)</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="8"><div class="empty"><div class="empty-icon">📦</div>No procurement records yet.</div></td></tr>
+            }
+            else
+            {
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="mono">PR-@p.ProcurementId.ToString().PadLeft(3, '0')</td>
+                        <td class="mono">QT-@p.QuotationId.ToString().PadLeft(4, '0')</td>
+                        <td style="font-weight:600">@p.MaterialName</td>
+                        <td class="mono">@p.Quantity</td>
+                        <td class="mono">@(p.Unit ?? "—")</td>
+                        <td>
+                            @if (p.InStock)
+                            {
+                                <span class="badge badge-active">Yes</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-cancelled">No</span>
+                            }
+                        </td>
+                        <td class="mono">@p.PurchaseCost.ToString("N0")</td>
+                        <td>
+                            <div style="display:flex;gap:6px">
+                                <a asp-action="Edit" asp-route-id="@p.ProcurementId" class="btn btn-sm">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@p.ProcurementId" class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Delete?')">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

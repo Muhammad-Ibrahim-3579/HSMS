@@ -1,0 +1,101 @@
+﻿@model List<HSMS.Models.ServiceRequest>
+
+@{
+    ViewData["Title"] = "Client Relations";
+    ViewData["Subtitle"] = "Service request intake · Route to inspection team";
+    ViewData["ActivePage"] = "ClientRelations";
+}
+
+@section TopbarActions {
+    <a asp-action="Create" class="btn btn-accent">+ New Request</a>
+}
+
+<div class="search-bar">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="searchInput" placeholder="Search by customer, category, status…" onkeyup="searchTable()">
+</div>
+
+<div class="table-wrap">
+    <table class="data-table" id="reqTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Category</th>
+                <th>Problem</th>
+                <th>Date</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="8"><div class="empty"><div class="empty-icon">📋</div>No requests yet.</div></td></tr>
+            }
+            else
+            {
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="mono">REQ-@r.RequestId.ToString().PadLeft(4, '0')</td>
+                        <td style="font-weight:600">@(r.Customer?.FullName ?? "—")</td>
+                        <td>@(r.Category?.CategoryName ?? "—")</td>
+                        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)">@r.ProblemDescription</td>
+                        <td class="mono">@r.RequestDate.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            @if (r.Priority == "Urgent")
+                            {
+                                <span class="badge badge-cancelled">Urgent</span>
+                            }
+                            else if (r.Priority == "Emergency")
+                            {
+                                <span class="badge badge-cancelled">Emergency</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-completed">Normal</span>
+                            }
+                        </td>
+                        <td>
+                            @switch (r.Status)
+                            {
+                                case "Pending":
+                                    <span class="badge badge-pending">Pending</span>
+                                    break;
+                                case "Inspected":
+                                    <span class="badge badge-inspected">Inspected</span>
+                                    break;
+                                case "Completed":
+                                    <span class="badge badge-completed">Completed</span>
+                                    break;
+                                default:
+                                    <span class="badge badge-pending">@r.Status</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:6px">
+                                <a asp-action="Edit" asp-route-id="@r.RequestId" class="btn btn-sm">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@r.RequestId" class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Delete this request?')">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        function searchTable() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('#reqTable tbody tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+    </script>
+}

@@ -1,0 +1,211 @@
+﻿@model List<HSMS.Models.ServiceRequest>
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HSMS — My Orders</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0ea5e9; --primary-dark: #0284c7;
+            --bg: #f1f5f9; --white: #ffffff;
+            --text: #0f172a; --muted: #64748b;
+            --border: #e2e8f0; --font: 'Inter', sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: var(--font); }
+        .topnav { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 10; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+        .topnav-logo { font-size: 20px; font-weight: 900; }
+        .topnav-logo span { color: var(--primary); }
+        .topnav-links { display: flex; gap: 4px; }
+        .topnav-link { padding: 7px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; transition: all 0.15s; }
+        .topnav-link:hover { background: var(--bg); color: var(--text); }
+        .topnav-link.active { background: #eff6ff; color: var(--primary); font-weight: 600; }
+        .topnav-right { display: flex; align-items: center; gap: 12px; }
+        .logout-link { font-size: 13px; color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 8px; }
+        .logout-link:hover { background: #fef2f2; color: #ef4444; }
+
+        .page { max-width: 900px; margin: 0 auto; padding: 40px 32px; }
+        .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+        .page-title { font-size: 24px; font-weight: 800; }
+        .book-btn { display: inline-block; padding: 10px 22px; background: var(--primary); color: white; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration: none; transition: all 0.15s; }
+        .book-btn:hover { background: var(--primary-dark); }
+
+        .order-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.15s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .order-card:hover { border-color: var(--primary); box-shadow: 0 4px 16px rgba(14,165,233,0.08); }
+        .order-card-inner { display: flex; align-items: center; justify-content: space-between; }
+        .order-left { display: flex; align-items: center; gap: 16px; }
+        .order-icon { width: 44px; height: 44px; border-radius: 12px; background: #eff6ff; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .order-id { font-size: 11px; font-family: monospace; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+        .order-name { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+        .order-desc { font-size: 12px; color: var(--muted); max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .order-right { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
+        .order-date { font-size: 12px; color: var(--muted); }
+
+        .progress-wrap { margin-top: 14px; }
+        .progress-steps { display: flex; align-items: center; gap: 0; }
+        .prog-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+        .prog-step::before {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: -50%;
+            right: 50%;
+            height: 2px;
+            background: var(--border);
+            z-index: 0;
+        }
+        .prog-step:first-child::before { display: none; }
+        .prog-step.done::before { background: var(--primary); }
+        .prog-dot {
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 6px;
+            font-size: 10px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            transition: all 0.2s;
+        }
+        .prog-step.done .prog-dot { border-color: var(--primary); background: var(--primary); color: white; }
+        .prog-step.current .prog-dot { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 0 4px rgba(14,165,233,0.15); }
+        .prog-label { font-size: 9px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+        .prog-step.done .prog-label { color: var(--primary); }
+        .prog-step.current .prog-label { color: var(--text); font-weight: 700; }
+
+        .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+        .b-pending { background: #fef3c7; color: #d97706; }
+        .b-inspected { background: #ede9fe; color: #7c3aed; }
+        .b-quoted { background: #fff7ed; color: #c2410c; }
+        .b-approved { background: #d1fae5; color: #065f46; }
+        .b-dispatched { background: #fce7f3; color: #9d174d; }
+        .b-completed { background: #dbeafe; color: #1e40af; }
+        .b-paid { background: #d1fae5; color: #065f46; }
+
+        .empty { text-align: center; padding: 80px 20px; }
+        .empty-icon { font-size: 56px; margin-bottom: 16px; opacity: 0.3; }
+        .empty-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+        .empty-sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+    </style>
+</head>
+<body>
+
+<nav class="topnav">
+    <div class="topnav-logo">HS<span>MS</span></div>
+    <div class="topnav-links">
+        <a class="topnav-link" asp-action="Dashboard">Dashboard</a>
+        <a class="topnav-link" asp-action="Book">Book Service</a>
+        <a class="topnav-link active" asp-action="MyOrders">My Orders</a>
+    </div>
+    <div class="topnav-right">
+        <a asp-action="Logout" class="logout-link">Sign out</a>
+    </div>
+</nav>
+
+<div class="page">
+    <div class="page-header">
+        <div class="page-title">My Orders (@Model.Count)</div>
+        <a asp-action="Book" class="book-btn">+ Book New Service</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty">
+            <div class="empty-icon">📋</div>
+            <div class="empty-title">No orders yet</div>
+            <div class="empty-sub">Book your first service and track it right here.</div>
+            <a asp-action="Book" class="book-btn">Book a Service →</a>
+        </div>
+    }
+    else
+    {
+        var statusOrder = new Dictionary<string, int> {
+            {"Pending",1},{"Inspected",2},{"Quoted",3},
+            {"Approved",4},{"Dispatched",5},{"Completed",6},{"Paid",7}
+        };
+
+        @foreach (var r in Model)
+        {
+            var currentStep = statusOrder.ContainsKey(r.Status) ? statusOrder[r.Status] : 1;
+            var icons = new Dictionary<string, string> {
+                {"Electrical","⚡"},{"Plumbing","🔧"},{"Carpentry","🪵"},
+                {"Painting","🎨"},{"Flooring & Roofing","🏠"}
+            };
+            var icon = r.Category != null && icons.ContainsKey(r.Category.CategoryName)
+                ? icons[r.Category.CategoryName] : "🔨";
+
+            <a asp-action="OrderDetail" asp-route-id="@r.RequestId" class="order-card">
+                <div class="order-card-inner">
+                    <div class="order-left">
+                        <div class="order-icon">@icon</div>
+                        <div>
+                            <div class="order-id">REQ-@r.RequestId.ToString().PadLeft(4,'0')</div>
+                            <div class="order-name">@(r.Category?.CategoryName ?? "Service")</div>
+                            <div class="order-desc">@r.ProblemDescription</div>
+                        </div>
+                    </div>
+                    <div class="order-right">
+                        <div class="order-date">@r.RequestDate.ToString("MMM dd, yyyy")</div>
+                        @switch (r.Status)
+                        {
+                            case "Pending": <span class="badge b-pending">Pending</span> break;
+                            case "Inspected": <span class="badge b-inspected">Inspected</span> break;
+                            case "Quoted": <span class="badge b-quoted">Quoted</span> break;
+                            case "Approved": <span class="badge b-approved">Approved</span> break;
+                            case "Dispatched": <span class="badge b-dispatched">Dispatched</span> break;
+                            case "Completed": <span class="badge b-completed">Completed</span> break;
+                            case "Paid": <span class="badge b-paid">Paid ✓</span> break;
+                            default: <span class="badge b-pending">@r.Status</span> break;
+                        }
+                    </div>
+                </div>
+
+                <div class="progress-wrap">
+                    <div class="progress-steps">
+                        @{
+                            var steps = new[] {"Booked","Inspected","Quoted","Approved","Dispatched","Done","Paid"};
+                            for (int s = 0; s < steps.Length; s++)
+                            {
+                                var cls = s + 1 < currentStep ? "done" :
+                                          s + 1 == currentStep ? "current" : "";
+                                <div class="prog-step @cls">
+                                    <div class="prog-dot">@(s + 1 < currentStep ? "✓" : (s+1).ToString())</div>
+                                    <div class="prog-label">@steps[s]</div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </a>
+        }
+    }
+</div>
+
+</body>
+</html>
