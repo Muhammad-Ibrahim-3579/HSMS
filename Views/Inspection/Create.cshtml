@@ -1,0 +1,90 @@
+﻿@model HSMS.Models.InspectionReport
+
+@{
+    ViewData["Title"] = "File Inspection Report";
+    ViewData["Subtitle"] = "Document findings from site visit";
+    ViewData["ActivePage"] = "Inspection";
+}
+
+@section TopbarActions {
+    <a asp-action="Index" class="btn">← Back</a>
+}
+
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">Inspection Details</div>
+    </div>
+    <form asp-action="Create" method="post">
+        <div class="form-group">
+            <label>Service Request <span style="color:var(--accent)">*</span></label>
+            <select asp-for="RequestId" asp-items="ViewBag.Requests">
+                <option value="">— Select Request —</option>
+            </select>
+            <span asp-validation-for="RequestId" class="field-validation-error"></span>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Inspector 1 <span style="color:var(--accent)">*</span></label>
+                <select asp-for="Inspector1Id">
+                    <option value="">— Select —</option>
+                    @foreach (var i in ViewBag.Inspectors as List<HSMS.Models.Inspector>)
+                    {
+                        <option value="@i.InspectorId">@i.FullName — @i.Specialization</option>
+                    }
+                </select>
+                <span asp-validation-for="Inspector1Id" class="field-validation-error"></span>
+            </div>
+            <div class="form-group">
+                <label>Inspector 2 <span style="color:var(--accent)">*</span></label>
+                <select asp-for="Inspector2Id">
+                    <option value="">— Select —</option>
+                    @foreach (var i in ViewBag.Inspectors as List<HSMS.Models.Inspector>)
+                    {
+                        <option value="@i.InspectorId">@i.FullName — @i.Specialization</option>
+                    }
+                </select>
+                <span asp-validation-for="Inspector2Id" class="field-validation-error"></span>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Arrival Time</label>
+                <input asp-for="ArrivalTime" type="time" />
+            </div>
+            <div class="form-group">
+                <label>Departure Time</label>
+                <input asp-for="DepartureTime" type="time" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Problem Found <span style="color:var(--accent)">*</span></label>
+            <textarea asp-for="ProblemFound" placeholder="Describe what was found during inspection…"></textarea>
+            <span asp-validation-for="ProblemFound" class="field-validation-error"></span>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Severity</label>
+                <select asp-for="Severity">
+                    <option>Minor</option>
+                    <option>Moderate</option>
+                    <option>Major</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Photo Attached</label>
+                <select asp-for="PhotoAttached">
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Notes</label>
+            <textarea asp-for="Notes" placeholder="Additional observations…"></textarea>
+        </div>
+        <div class="form-actions">
+            <a asp-action="Index" class="btn">Cancel</a>
+            <button type="submit" class="btn btn-accent">Submit Report →</button>
+        </div>
+    </form>
+</div>

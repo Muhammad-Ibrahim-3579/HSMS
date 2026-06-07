@@ -1,0 +1,190 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HSMS — Book a Service</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0ea5e9; --primary-dark: #0284c7;
+            --bg: #f1f5f9; --white: #ffffff;
+            --text: #0f172a; --muted: #64748b;
+            --border: #e2e8f0; --font: 'Inter', sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: var(--font); }
+
+        .topnav { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 10; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+        .topnav-logo { font-size: 20px; font-weight: 900; }
+        .topnav-logo span { color: var(--primary); }
+        .topnav-links { display: flex; gap: 4px; }
+        .topnav-link { padding: 7px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; transition: all 0.15s; }
+        .topnav-link:hover { background: var(--bg); color: var(--text); }
+        .topnav-link.active { background: #eff6ff; color: var(--primary); font-weight: 600; }
+        .topnav-right { display: flex; align-items: center; gap: 12px; }
+        .logout-link { font-size: 13px; color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 8px; }
+        .logout-link:hover { background: #fef2f2; color: #ef4444; }
+
+        .page { max-width: 800px; margin: 0 auto; padding: 40px 32px; }
+        .page-title { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+        .page-sub { font-size: 14px; color: var(--muted); margin-bottom: 32px; }
+
+        .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+        .cat-btn {
+            background: var(--white);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .cat-btn:hover { border-color: var(--primary); background: #f0f9ff; }
+        .cat-btn.selected { border-color: var(--primary); background: #eff6ff; }
+        .cat-btn-icon { font-size: 28px; margin-bottom: 8px; }
+        .cat-btn-name { font-size: 13px; font-weight: 700; }
+
+        .form-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+        .fg { margin-bottom: 18px; }
+        .fg label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 7px; }
+        .fg select, .fg textarea, .fg input {
+            width: 100%;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 14px;
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.15s;
+        }
+        .fg select:focus, .fg textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(14,165,233,0.1); background: white; }
+        .fg textarea { min-height: 100px; resize: vertical; line-height: 1.6; }
+
+        .priority-grid { display: flex; gap: 10px; }
+        .priority-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.15s;
+            background: var(--white);
+        }
+        .priority-btn:hover { border-color: var(--primary); }
+        .priority-btn.selected { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-family: var(--font);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(14,165,233,0.3);
+            margin-top: 8px;
+        }
+        .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(14,165,233,0.4); }
+        .error-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #ef4444; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<nav class="topnav">
+    <div class="topnav-logo">HS<span>MS</span></div>
+    <div class="topnav-links">
+        <a class="topnav-link" asp-action="Dashboard">Dashboard</a>
+        <a class="topnav-link active" asp-action="Book">Book Service</a>
+        <a class="topnav-link" asp-action="MyOrders">My Orders</a>
+    </div>
+    <div class="topnav-right">
+        <a asp-action="Logout" class="logout-link">Sign out</a>
+    </div>
+</nav>
+
+<div class="page">
+    <div class="page-title">Book a Service</div>
+    <div class="page-sub">Describe your problem and we'll send the right team to your door</div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="error-box">@ViewBag.Error</div>
+    }
+
+    <form asp-action="Book" method="post" id="bookForm">
+        <div class="cat-grid">
+            @foreach (var cat in ViewBag.Categories as List<HSMS.Models.ServiceCategory>)
+            {
+                var icons = new Dictionary<string, string> {
+                    {"Electrical","⚡"}, {"Plumbing","🔧"}, {"Carpentry","🪵"},
+                    {"Painting","🎨"}, {"Flooring & Roofing","🏠"}
+                };
+                var icon = icons.ContainsKey(cat.CategoryName) ? icons[cat.CategoryName] : "🔨";
+                <div class="cat-btn" onclick="selectCat(@cat.CategoryId, this)">
+                    <div class="cat-btn-icon">@icon</div>
+                    <div class="cat-btn-name">@cat.CategoryName</div>
+                </div>
+            }
+        </div>
+
+        <input type="hidden" name="categoryId" id="categoryId" value="" />
+
+        <div class="form-card">
+            <div class="fg">
+                <label>Describe Your Problem *</label>
+                <textarea name="problemDescription" placeholder="Tell us what's wrong. The more detail you give, the better we can help. e.g. 'Kitchen lights keep tripping the breaker, happened 3 times this week'" required></textarea>
+            </div>
+            <div class="fg">
+                <label>Priority Level</label>
+                <div class="priority-grid">
+                    <div class="priority-btn selected" onclick="selectPriority('Normal', this)">
+                        😐 Normal
+                    </div>
+                    <div class="priority-btn" onclick="selectPriority('Urgent', this)">
+                        ⚡ Urgent
+                    </div>
+                    <div class="priority-btn" onclick="selectPriority('Emergency', this)">
+                        🚨 Emergency
+                    </div>
+                </div>
+                <input type="hidden" name="priority" id="priority" value="Normal" />
+            </div>
+            <button type="submit" class="submit-btn">Submit Service Request →</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function selectCat(id, el) {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+        el.classList.add('selected');
+        document.getElementById('categoryId').value = id;
+    }
+    function selectPriority(val, el) {
+        document.querySelectorAll('.priority-btn').forEach(b => b.classList.remove('selected'));
+        el.classList.add('selected');
+        document.getElementById('priority').value = val;
+    }
+    document.getElementById('bookForm').addEventListener('submit', function(e) {
+        if (!document.getElementById('categoryId').value) {
+            e.preventDefault();
+            alert('Please select a service category first.');
+        }
+    });
+</script>
+
+</body>
+</html>

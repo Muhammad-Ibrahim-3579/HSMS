@@ -1,0 +1,63 @@
+﻿@model HSMS.Models.Dispatch
+
+@{
+    ViewData["Title"] = "Create Dispatch";
+    ViewData["Subtitle"] = "Assign workers and schedule job";
+    ViewData["ActivePage"] = "Dispatch";
+}
+
+@section TopbarActions {
+    <a asp-action="Index" class="btn">← Back</a>
+}
+
+<div class="card">
+    <div class="card-header"><div class="card-title">Dispatch Details</div></div>
+    <form asp-action="Create" method="post">
+        <div class="form-group">
+            <label>Approved Quotation <span style="color:var(--accent)">*</span></label>
+            <select asp-for="QuotationId" asp-items="ViewBag.Quotations">
+                <option value="">— Select Quotation —</option>
+            </select>
+            <span asp-validation-for="QuotationId" class="field-validation-error"></span>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Worker 1 <span style="color:var(--accent)">*</span></label>
+                <select asp-for="Worker1Id">
+                    <option value="">— Select Worker —</option>
+                    @foreach (var w in ViewBag.Workers as List<HSMS.Models.Worker>)
+                    {
+                        <option value="@w.WorkerId">@w.FullName — @w.Specialization</option>
+                    }
+                </select>
+                <span asp-validation-for="Worker1Id" class="field-validation-error"></span>
+            </div>
+            <div class="form-group">
+                <label>Worker 2 <span style="color:var(--accent)">*</span></label>
+                <select asp-for="Worker2Id">
+                    <option value="">— Select Worker —</option>
+                    @foreach (var w in ViewBag.Workers as List<HSMS.Models.Worker>)
+                    {
+                        <option value="@w.WorkerId">@w.FullName — @w.Specialization</option>
+                    }
+                </select>
+                <span asp-validation-for="Worker2Id" class="field-validation-error"></span>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Scheduled Date <span style="color:var(--accent)">*</span></label>
+                <input asp-for="ScheduledDate" type="date" />
+                <span asp-validation-for="ScheduledDate" class="field-validation-error"></span>
+            </div>
+            <div class="form-group">
+                <label>Scheduled Time</label>
+                <input asp-for="ScheduledTime" type="time" />
+            </div>
+        </div>
+        <div class="form-actions">
+            <a asp-action="Index" class="btn">Cancel</a>
+            <button type="submit" class="btn btn-accent">Create Dispatch →</button>
+        </div>
+    </form>
+</div>

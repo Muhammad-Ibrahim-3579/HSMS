@@ -1,0 +1,64 @@
+﻿@model HSMS.Models.Customer
+
+@{
+    ViewData["Title"] = "Add Customer";
+    ViewData["Subtitle"] = "Register a new customer record";
+    ViewData["ActivePage"] = "Customers";
+}
+
+@section TopbarActions {
+    <a asp-action="Index" class="btn">← Back to Customers</a>
+}
+
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">Customer Information</div>
+    </div>
+    <form asp-action="Create" method="post">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Full Name <span style="color:var(--accent)">*</span></label>
+                <input asp-for="FullName" placeholder="Muhammad Ali" />
+                <span asp-validation-for="FullName" class="field-validation-error"></span>
+            </div>
+            <div class="form-group">
+                <label>Phone Number <span style="color:var(--accent)">*</span></label>
+                <input asp-for="PhoneNumber" placeholder="0300-1234567" />
+                <span asp-validation-for="PhoneNumber" class="field-validation-error"></span>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>WhatsApp Number</label>
+                <input asp-for="WhatsappNumber" placeholder="Same as phone" />
+            </div>
+            <div class="form-group">
+                <label>City <span style="color:var(--accent)">*</span></label>
+                <select asp-for="City">
+                    <option value="">— Select City —</option>
+                    <option>Lahore</option>
+                    <option>Karachi</option>
+                    <option>Islamabad</option>
+                    <option>Rawalpindi</option>
+                    <option>Faisalabad</option>
+                    <option>Multan</option>
+                    <option>Peshawar</option>
+                </select>
+                <span asp-validation-for="City" class="field-validation-error"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Address <span style="color:var(--accent)">*</span></label>
+            <textarea asp-for="Address" placeholder="House No, Street, Area, City"></textarea>
+            <span asp-validation-for="Address" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+            <label>Area / Locality</label>
+            <input asp-for="Area" placeholder="DHA Phase 5, Gulberg III, Model Town…" />
+        </div>
+        <div class="form-actions">
+            <a asp-action="Index" class="btn">Cancel</a>
+            <button type="submit" class="btn btn-accent">Save Customer →</button>
+        </div>
+    </form>
+</div>

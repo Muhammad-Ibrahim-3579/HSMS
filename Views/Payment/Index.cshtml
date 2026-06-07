@@ -1,0 +1,61 @@
+﻿@model List<HSMS.Models.Payment>
+
+@{
+    ViewData["Title"] = "Payment & Sign-off";
+    ViewData["Subtitle"] = "Collect payment · Issue invoice and warranty";
+    ViewData["ActivePage"] = "Payment";
+}
+
+@section TopbarActions {
+    <a asp-action="Create" class="btn btn-accent">+ Collect Payment</a>
+}
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Invoice</th>
+                <th>Job</th>
+                <th>Amount (PKR)</th>
+                <th>Method</th>
+                <th>Warranty</th>
+                <th>Status</th>
+                <th>Paid At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="8"><div class="empty"><div class="empty-icon">💰</div>No payments yet.</div></td></tr>
+            }
+            else
+            {
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="mono">@(p.InvoiceNumber ?? "—")</td>
+                        <td class="mono">JOB-@p.JobId.ToString().PadLeft(4, '0')</td>
+                        <td class="mono" style="font-weight:700;color:var(--success)">@p.Amount.ToString("N0")</td>
+                        <td>@p.PaymentMethod</td>
+                        <td class="mono">@p.WarrantyDays days</td>
+                        <td>
+                            @if (p.PaymentStatus == "Collected")
+                            {
+                                <span class="badge badge-paid">Collected</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-pending">Pending</span>
+                            }
+                        </td>
+                        <td class="mono">@(p.PaidAt?.ToString("yyyy-MM-dd") ?? "—")</td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@p.PaymentId" class="btn btn-sm">Edit</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

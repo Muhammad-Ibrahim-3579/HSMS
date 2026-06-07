@@ -1,0 +1,60 @@
+﻿@model HSMS.Models.FollowUp
+
+@{
+    ViewData["Title"] = "Edit Follow-up";
+    ViewData["ActivePage"] = "AfterService";
+}
+
+@section TopbarActions {
+    <a asp-action="Index" class="btn">← Back</a>
+}
+
+<div class="card">
+    <div class="card-header"><div class="card-title">Edit — FU-@Model.FollowUpId.ToString().PadLeft(3, '0')</div></div>
+    <form asp-action="Edit" method="post">
+        <input asp-for="FollowUpId" type="hidden" />
+        <input asp-for="ScheduledAt" type="hidden" />
+        <div class="form-row">
+            <div class="form-group">
+                <label>Payment</label>
+                <select asp-for="PaymentId" asp-items="ViewBag.Payments"></select>
+            </div>
+            <div class="form-group">
+                <label>Contacted At</label>
+                <input asp-for="ContactedAt" type="date" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Customer Satisfaction</label>
+            <select asp-for="CustomerSatisfaction">
+                <option>Satisfied</option>
+                <option>Neutral</option>
+                <option>Dissatisfied</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Complaint Details</label>
+            <textarea asp-for="ComplaintDetails"></textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Complaint Raised</label>
+                <select asp-for="ComplaintRaised">
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Rebooked</label>
+                <select asp-for="Rebooked">
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-actions">
+            <a asp-action="Index" class="btn">Cancel</a>
+            <button type="submit" class="btn btn-accent">Save Changes →</button>
+        </div>
+    </form>
+</div>

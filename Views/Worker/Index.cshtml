@@ -1,0 +1,63 @@
+﻿@model List<HSMS.Models.Worker>
+
+@{
+    ViewData["Title"] = "Workers";
+    ViewData["Subtitle"] = "Field workforce management";
+    ViewData["ActivePage"] = "Workers";
+}
+
+@section TopbarActions {
+    <a asp-action="Create" class="btn btn-accent">+ Add Worker</a>
+}
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Phone</th>
+                <th>Specialization</th>
+                <th>Joining Date</th>
+                <th>Availability</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="7"><div class="empty"><div class="empty-icon">🔧</div>No workers yet.</div></td></tr>
+            }
+            else
+            {
+                @foreach (var w in Model)
+                {
+                    <tr>
+                        <td class="mono">W-@w.WorkerId.ToString().PadLeft(3, '0')</td>
+                        <td style="font-weight:600">@w.FullName</td>
+                        <td class="mono">@w.PhoneNumber</td>
+                        <td>@w.Specialization</td>
+                        <td class="mono">@w.JoiningDate.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            @if (w.IsAvailable)
+                            {
+                                <span class="badge badge-active">Available</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-pending">On Job</span>
+                            }
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:6px">
+                                <a asp-action="Edit" asp-route-id="@w.WorkerId" class="btn btn-sm">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@w.WorkerId" class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Delete this worker?')">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

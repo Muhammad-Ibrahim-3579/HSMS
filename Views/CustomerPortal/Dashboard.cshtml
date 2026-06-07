@@ -1,0 +1,301 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HSMS — My Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0ea5e9; --primary-dark: #0284c7;
+            --amber: #f59e0b; --emerald: #10b981; --red: #ef4444;
+            --bg: #f1f5f9; --white: #ffffff;
+            --text: #0f172a; --muted: #64748b;
+            --border: #e2e8f0; --font: 'Inter', sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: var(--font); }
+
+        /* TOP NAV */
+        .topnav {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .topnav-logo { font-size: 20px; font-weight: 900; }
+        .topnav-logo span { color: var(--primary); }
+        .topnav-links { display: flex; gap: 4px; }
+        .topnav-link {
+            padding: 7px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--muted);
+            text-decoration: none;
+            transition: all 0.15s;
+        }
+        .topnav-link:hover { background: var(--bg); color: var(--text); }
+        .topnav-link.active { background: #eff6ff; color: var(--primary); font-weight: 600; }
+        .topnav-right { display: flex; align-items: center; gap: 12px; }
+        .user-badge {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .user-avatar {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 800;
+        }
+        .logout-link { font-size: 13px; color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 8px; transition: all 0.15s; }
+        .logout-link:hover { background: #fef2f2; color: var(--red); }
+
+        /* PAGE */
+        .page { max-width: 1100px; margin: 0 auto; padding: 32px; }
+        .page-title { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+        .page-sub { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+
+        /* STATS */
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .stat-icon-wrap {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+        .stat-info-label { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 3px; }
+        .stat-info-val { font-size: 28px; font-weight: 800; }
+
+        /* ACTIVE ORDER */
+        .active-order {
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            border-radius: 16px;
+            padding: 28px;
+            color: white;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .active-order-left h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+        .active-order-left p { font-size: 13px; opacity: 0.8; margin-bottom: 16px; }
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #38bdf8; animation: pulse 2s infinite; }
+        @@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        .track-btn {
+            background: white;
+            color: var(--primary);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.15s;
+        }
+        .track-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+
+        /* BOOK CARD */
+        .book-card {
+            background: var(--white);
+            border: 1.5px dashed var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            text-align: center;
+            margin-bottom: 28px;
+            transition: all 0.2s;
+        }
+        .book-card:hover { border-color: var(--primary); background: #f0f9ff; }
+        .book-card-icon { font-size: 40px; margin-bottom: 12px; }
+        .book-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+        .book-card p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+        .book-btn {
+            display: inline-block;
+            padding: 12px 28px;
+            background: var(--primary);
+            color: white;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .book-btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+        /* RECENT */
+        .card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+        .card-head { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .card-head-title { font-size: 14px; font-weight: 700; }
+        .card-head a { font-size: 13px; color: var(--primary); text-decoration: none; font-weight: 600; }
+        .order-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); transition: background 0.1s; }
+        .order-row:last-child { border-bottom: none; }
+        .order-row:hover { background: var(--bg); }
+        .order-id { font-size: 11px; font-weight: 700; color: var(--muted); font-family: monospace; margin-bottom: 3px; }
+        .order-cat { font-size: 14px; font-weight: 600; }
+        .order-date { font-size: 12px; color: var(--muted); }
+
+        .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+        .b-pending { background: #fef3c7; color: #d97706; }
+        .b-inspected { background: #ede9fe; color: #7c3aed; }
+        .b-quoted { background: #fff7ed; color: #c2410c; }
+        .b-approved { background: #d1fae5; color: #065f46; }
+        .b-dispatched { background: #fce7f3; color: #9d174d; }
+        .b-completed { background: #dbeafe; color: #1e40af; }
+        .b-paid { background: #d1fae5; color: #065f46; }
+    </style>
+</head>
+<body>
+
+<nav class="topnav">
+    <div class="topnav-logo">HS<span>MS</span></div>
+    <div class="topnav-links">
+        <a class="topnav-link active" asp-action="Dashboard">Dashboard</a>
+        <a class="topnav-link" asp-action="Book">Book Service</a>
+        <a class="topnav-link" asp-action="MyOrders">My Orders</a>
+    </div>
+    <div class="topnav-right">
+        <div class="user-badge">
+            <div class="user-avatar">@User.Identity?.Name?.Substring(0,1).ToUpper()</div>
+            @User.Identity?.Name
+        </div>
+        <a asp-action="Logout" class="logout-link">Sign out</a>
+    </div>
+</nav>
+
+<div class="page">
+    <div class="page-title">Good day, @User.Identity?.Name?.Split(' ')[0] 👋</div>
+    <div class="page-sub">Here's what's happening with your home services</div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px 16px;font-size:13px;color:#16a34a;margin-bottom:20px">
+            ✓ @TempData["Success"]
+        </div>
+    }
+
+    <!-- STATS -->
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-icon-wrap" style="background:#eff6ff">📋</div>
+            <div>
+                <div class="stat-info-label">Total Requests</div>
+                <div class="stat-info-val" style="color:var(--primary)">@ViewBag.TotalOrders</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon-wrap" style="background:#fffbeb">⏳</div>
+            <div>
+                <div class="stat-info-label">In Progress</div>
+                <div class="stat-info-val" style="color:var(--amber)">@ViewBag.PendingOrders</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon-wrap" style="background:#f0fdf4">✓</div>
+            <div>
+                <div class="stat-info-label">Completed</div>
+                <div class="stat-info-val" style="color:var(--emerald)">@ViewBag.CompletedOrders</div>
+            </div>
+        </div>
+    </div>
+
+    @if (ViewBag.ActiveOrder != null)
+    {
+        var active = ViewBag.ActiveOrder as HSMS.Models.ServiceRequest;
+        <div class="active-order">
+            <div class="active-order-left">
+                <h3>Active Order — @(active?.Category?.CategoryName ?? "Service")</h3>
+                <p>@active?.ProblemDescription</p>
+                <div class="status-pill">
+                    <div class="status-dot"></div>
+                    @active?.Status
+                </div>
+            </div>
+            <a asp-action="OrderDetail" asp-route-id="@active?.RequestId" class="track-btn">
+                Track Order →
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="book-card">
+            <div class="book-card-icon">🏠</div>
+            <h3>Need something fixed?</h3>
+            <p>Book a service in 60 seconds. Our team will reach you within 24 hours.</p>
+            <a asp-action="Book" class="book-btn">Book a Service →</a>
+        </div>
+    }
+
+    <!-- RECENT ORDERS -->
+    <div class="card">
+        <div class="card-head">
+            <div class="card-head-title">Recent Orders</div>
+            <a asp-action="MyOrders">View all →</a>
+        </div>
+        @if (ViewBag.RecentOrders != null)
+        {
+            @foreach (var r in ViewBag.RecentOrders as List<HSMS.Models.ServiceRequest>)
+            {
+                <div class="order-row">
+                    <div>
+                        <div class="order-id">REQ-@r.RequestId.ToString().PadLeft(4,'0')</div>
+                        <div class="order-cat">@(r.Category?.CategoryName ?? "—")</div>
+                    </div>
+                    <div class="order-date">@r.RequestDate.ToString("MMM dd, yyyy")</div>
+                    @switch (r.Status)
+                    {
+                        case "Pending": <span class="badge b-pending">Pending</span> break;
+                        case "Inspected": <span class="badge b-inspected">Inspected</span> break;
+                        case "Quoted": <span class="badge b-quoted">Quoted</span> break;
+                        case "Approved": <span class="badge b-approved">Approved</span> break;
+                        case "Dispatched": <span class="badge b-dispatched">Dispatched</span> break;
+                        case "Completed": <span class="badge b-completed">Completed</span> break;
+                        case "Paid": <span class="badge b-paid">Paid</span> break;
+                        default: <span class="badge b-pending">@r.Status</span> break;
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
+
+</body>
+</html>

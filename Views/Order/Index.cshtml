@@ -1,0 +1,105 @@
+﻿@model List<HSMS.Models.ServiceRequest>
+
+@{
+    ViewData["Title"] = "All Orders";
+    ViewData["Subtitle"] = "Complete order registry across all layers";
+    ViewData["ActivePage"] = "Orders";
+}
+
+@section TopbarActions {
+    <a asp-controller="ServiceRequest" asp-action="Create" class="btn btn-accent">+ New Request</a>
+}
+
+<div class="search-bar">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="searchInput" placeholder="Search by customer, category, status…" onkeyup="searchTable()">
+</div>
+
+<div class="table-wrap">
+    <table class="data-table" id="ordersTable">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Category</th>
+                <th>Problem</th>
+                <th>Priority</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="8"><div class="empty"><div class="empty-icon">◈</div>No orders yet.</div></td></tr>
+            }
+            else
+            {
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="mono">ORD-@r.RequestId.ToString().PadLeft(4, '0')</td>
+                        <td style="font-weight:600">@(r.Customer?.FullName ?? "—")</td>
+                        <td>@(r.Category?.CategoryName ?? "—")</td>
+                        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)">@r.ProblemDescription</td>
+                        <td>
+                            @if (r.Priority == "Urgent" || r.Priority == "Emergency")
+                            {
+                                <span class="badge badge-cancelled">@r.Priority</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-completed">Normal</span>
+                            }
+                        </td>
+                        <td class="mono">@r.RequestDate.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            @switch (r.Status)
+                            {
+                                case "Pending":
+                                    <span class="badge badge-pending">Pending</span>
+                                    break;
+                                case "Inspected":
+                                    <span class="badge badge-inspected">Inspected</span>
+                                    break;
+                                case "Quoted":
+                                    <span class="badge badge-quoted">Quoted</span>
+                                    break;
+                                case "Approved":
+                                    <span class="badge badge-approved">Approved</span>
+                                    break;
+                                case "Dispatched":
+                                    <span class="badge badge-dispatched">Dispatched</span>
+                                    break;
+                                case "Completed":
+                                    <span class="badge badge-completed">Completed</span>
+                                    break;
+                                case "Paid":
+                                    <span class="badge badge-paid">Paid</span>
+                                    break;
+                                default:
+                                    <span class="badge badge-pending">@r.Status</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            <a asp-controller="ServiceRequest" asp-action="Edit" asp-route-id="@r.RequestId" class="btn btn-sm">Edit</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        function searchTable() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('#ordersTable tbody tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+    </script>
+}

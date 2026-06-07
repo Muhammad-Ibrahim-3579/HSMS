@@ -1,0 +1,44 @@
+﻿@model HSMS.Models.ServiceCategory
+
+@{
+    ViewData["Title"] = "Edit Category";
+    ViewData["Subtitle"] = "Update service category details";
+    ViewData["ActivePage"] = "ServiceCategory";
+}
+
+@section TopbarActions {
+    <a asp-action="Index" class="btn">← Back</a>
+}
+
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">Edit — CAT-@Model.CategoryId.ToString().PadLeft(3, '0')</div>
+    </div>
+    <form asp-action="Edit" method="post">
+        <input asp-for="CategoryId" type="hidden" />
+        <div class="form-group">
+            <label>Category Name <span style="color:var(--accent)">*</span></label>
+            <input asp-for="CategoryName" />
+            <span asp-validation-for="CategoryName" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea asp-for="Description"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Inspection Team Type</label>
+            <select asp-for="InspectionTeamType">
+                <option value="">— Select Team —</option>
+                <option>Carpentry Inspection Team</option>
+                <option>Electrical Inspection Team</option>
+                <option>Plumbing Inspection Team</option>
+                <option>Civil Inspection Team</option>
+                <option>Flooring Inspection Team</option>
+            </select>
+        </div>
+        <div class="form-actions">
+            <a asp-action="Index" class="btn">Cancel</a>
+            <button type="submit" class="btn btn-accent">Save Changes →</button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,83 @@
+﻿@model List<HSMS.Models.FollowUp>
+
+@{
+    ViewData["Title"] = "After-Service";
+    ViewData["Subtitle"] = "Follow-up calls · Complaints · Rebooking";
+    ViewData["ActivePage"] = "AfterService";
+}
+
+@section TopbarActions {
+    <a asp-action="Create" class="btn btn-accent">+ Log Follow-up</a>
+}
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Invoice</th>
+                <th>Scheduled</th>
+                <th>Contacted</th>
+                <th>Satisfaction</th>
+                <th>Complaint</th>
+                <th>Rebooked</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="8"><div class="empty"><div class="empty-icon">😊</div>No follow-ups yet.</div></td></tr>
+            }
+            else
+            {
+                @foreach (var f in Model)
+                {
+                    <tr>
+                        <td class="mono">FU-@f.FollowUpId.ToString().PadLeft(3, '0')</td>
+                        <td class="mono">@(f.Payment?.InvoiceNumber ?? "—")</td>
+                        <td class="mono">@f.ScheduledAt.ToString("yyyy-MM-dd")</td>
+                        <td class="mono">@(f.ContactedAt?.ToString("yyyy-MM-dd") ?? "Pending")</td>
+                        <td>
+                            @switch (f.CustomerSatisfaction)
+                            {
+                                case "Satisfied":
+                                    <span class="badge badge-active">Satisfied</span>
+                                    break;
+                                case "Dissatisfied":
+                                    <span class="badge badge-cancelled">Dissatisfied</span>
+                                    break;
+                                default:
+                                    <span class="badge badge-pending">Neutral</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            @if (f.ComplaintRaised)
+                            {
+                                <span class="badge badge-cancelled">Yes</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-active">No</span>
+                            }
+                        </td>
+                        <td>
+                            @if (f.Rebooked)
+                            {
+                                <span class="badge badge-approved">Yes</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-pending">No</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@f.FollowUpId" class="btn btn-sm">Edit</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

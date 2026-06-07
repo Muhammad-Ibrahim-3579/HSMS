@@ -1,0 +1,65 @@
+﻿@model List<HSMS.Models.Dispatch>
+
+@{
+    ViewData["Title"] = "Dispatch";
+    ViewData["Subtitle"] = "Assign workers · Schedule arrival slots";
+    ViewData["ActivePage"] = "Dispatch";
+}
+
+@section TopbarActions {
+    <a asp-action="Create" class="btn btn-accent">+ Create Dispatch</a>
+}
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Quotation</th>
+                <th>Worker 1</th>
+                <th>Worker 2</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="8"><div class="empty"><div class="empty-icon">🚀</div>No dispatches yet.</div></td></tr>
+            }
+            else
+            {
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td class="mono">DS-@d.DispatchId.ToString().PadLeft(3, '0')</td>
+                        <td class="mono">QT-@d.QuotationId.ToString().PadLeft(4, '0')</td>
+                        <td style="font-weight:600">@(d.Worker1?.FullName ?? "—")</td>
+                        <td style="font-weight:600">@(d.Worker2?.FullName ?? "—")</td>
+                        <td class="mono">@d.ScheduledDate.ToString("yyyy-MM-dd")</td>
+                        <td class="mono">@d.ScheduledTime.ToString(@"hh\:mm")</td>
+                        <td>
+                            @switch (d.DispatchStatus)
+                            {
+                                case "Completed":
+                                    <span class="badge badge-completed">Completed</span>
+                                    break;
+                                case "On the Way":
+                                    <span class="badge badge-dispatched">On the Way</span>
+                                    break;
+                                default:
+                                    <span class="badge badge-pending">Scheduled</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@d.DispatchId" class="btn btn-sm">Edit</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

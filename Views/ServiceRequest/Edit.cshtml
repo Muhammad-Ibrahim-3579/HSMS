@@ -1,0 +1,58 @@
+﻿@model HSMS.Models.ServiceRequest
+
+@{
+    ViewData["Title"] = "Edit Request";
+    ViewData["Subtitle"] = "Update service request details";
+    ViewData["ActivePage"] = "ClientRelations";
+}
+
+@section TopbarActions {
+    <a asp-action="Index" class="btn">← Back</a>
+}
+
+<div class="card">
+    <div class="card-header"><div class="card-title">Edit — REQ-@Model.RequestId.ToString().PadLeft(4, '0')</div></div>
+    <form asp-action="Edit" method="post">
+        <input asp-for="RequestId" type="hidden" />
+        <input asp-for="RequestDate" type="hidden" />
+        <div class="form-row">
+            <div class="form-group">
+                <label>Customer <span style="color:var(--accent)">*</span></label>
+                <select asp-for="CustomerId" asp-items="ViewBag.Customers"></select>
+                <span asp-validation-for="CustomerId" class="field-validation-error"></span>
+            </div>
+            <div class="form-group">
+                <label>Service Category <span style="color:var(--accent)">*</span></label>
+                <select asp-for="CategoryId" asp-items="ViewBag.Categories"></select>
+                <span asp-validation-for="CategoryId" class="field-validation-error"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Problem Description <span style="color:var(--accent)">*</span></label>
+            <textarea asp-for="ProblemDescription"></textarea>
+            <span asp-validation-for="ProblemDescription" class="field-validation-error"></span>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Priority</label>
+                <select asp-for="Priority">
+                    <option>Normal</option>
+                    <option>Urgent</option>
+                    <option>Emergency</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select asp-for="Status">
+                    <option>Pending</option>
+                    <option>Inspected</option>
+                    <option>Completed</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-actions">
+            <a asp-action="Index" class="btn">Cancel</a>
+            <button type="submit" class="btn btn-accent">Save Changes →</button>
+        </div>
+    </form>
+</div>

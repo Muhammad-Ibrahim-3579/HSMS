@@ -1,0 +1,249 @@
+﻿@{
+    Layout = null;
+    var request = ViewBag.Request as HSMS.Models.ServiceRequest;
+    var inspection = ViewBag.Inspection as HSMS.Models.InspectionReport;
+    var quotation = ViewBag.Quotation as HSMS.Models.Quotation;
+    var dispatch = ViewBag.Dispatch as HSMS.Models.Dispatch;
+    var payment = ViewBag.Payment as HSMS.Models.Payment;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HSMS — Order Detail</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0ea5e9; --primary-dark: #0284c7;
+            --emerald: #10b981; --amber: #f59e0b;
+            --bg: #f1f5f9; --white: #ffffff;
+            --text: #0f172a; --muted: #64748b;
+            --border: #e2e8f0; --font: 'Inter', sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: var(--font); }
+        .topnav { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 10; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+        .topnav-logo { font-size: 20px; font-weight: 900; }
+        .topnav-logo span { color: var(--primary); }
+        .back-link { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--primary); text-decoration: none; }
+        .logout-link { font-size: 13px; color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 8px; }
+        .logout-link:hover { background: #fef2f2; color: #ef4444; }
+
+        .page { max-width: 800px; margin: 0 auto; padding: 40px 32px; }
+
+        .order-header {
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            border-radius: 16px;
+            padding: 28px;
+            color: white;
+            margin-bottom: 24px;
+        }
+        .order-header-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+        .order-ref { font-size: 12px; opacity: 0.7; font-family: monospace; margin-bottom: 6px; }
+        .order-service { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+        .order-problem { font-size: 14px; opacity: 0.8; line-height: 1.5; }
+        .order-status { background: rgba(255,255,255,0.2); border-radius: 20px; padding: 6px 16px; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+
+        .timeline { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 20px; }
+        .tl-title { font-size: 14px; font-weight: 700; margin-bottom: 20px; }
+        .tl-item { display: flex; gap: 16px; padding-bottom: 20px; position: relative; }
+        .tl-item:last-child { padding-bottom: 0; }
+        .tl-item::before { content: ''; position: absolute; left: 19px; top: 38px; bottom: 0; width: 2px; background: var(--border); }
+        .tl-item:last-child::before { display: none; }
+        .tl-dot {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+        .tl-dot.done { border-color: var(--emerald); background: #f0fdf4; }
+        .tl-dot.current { border-color: var(--primary); background: #eff6ff; box-shadow: 0 0 0 4px rgba(14,165,233,0.1); }
+        .tl-dot.pending { opacity: 0.4; }
+        .tl-content { flex: 1; padding-top: 6px; }
+        .tl-label { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+        .tl-meta { font-size: 12px; color: var(--muted); line-height: 1.6; }
+        .tl-label.pending { color: var(--muted); }
+
+        .info-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+        .info-card-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 14px; }
+        .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+        .info-row:last-child { border-bottom: none; }
+        .info-key { color: var(--muted); }
+        .info-val { font-weight: 600; }
+
+        .invoice-btn {
+            display: block;
+            text-align: center;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--emerald), #059669);
+            color: white;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(16,185,129,0.3);
+        }
+        .invoice-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(16,185,129,0.4); }
+    </style>
+</head>
+<body>
+
+<nav class="topnav">
+    <div class="topnav-logo">HS<span>MS</span></div>
+    <a asp-action="MyOrders" class="back-link">← My Orders</a>
+    <a asp-action="Logout" class="logout-link">Sign out</a>
+</nav>
+
+<div class="page">
+
+    <div class="order-header">
+        <div class="order-header-top">
+            <div>
+                <div class="order-ref">REQ-@request?.RequestId.ToString().PadLeft(4,'0') · @request?.RequestDate.ToString("MMM dd, yyyy")</div>
+                <div class="order-service">@(request?.Category?.CategoryName ?? "Service")</div>
+                <div class="order-problem">@request?.ProblemDescription</div>
+            </div>
+            <div class="order-status">@request?.Status</div>
+        </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="timeline">
+        <div class="tl-title">Order Progress</div>
+
+        <div class="tl-item">
+            <div class="tl-dot done">✓</div>
+            <div class="tl-content">
+                <div class="tl-label">Request Received</div>
+                <div class="tl-meta">@request?.RequestDate.ToString("MMM dd, yyyy") · Priority: @request?.Priority</div>
+            </div>
+        </div>
+
+        @if (inspection != null)
+        {
+            <div class="tl-item">
+                <div class="tl-dot done">✓</div>
+                <div class="tl-content">
+                    <div class="tl-label">Inspection Completed</div>
+                    <div class="tl-meta">@inspection.InspectionDate.ToString("MMM dd, yyyy") · Severity: @inspection.Severity</div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="tl-item">
+                <div class="tl-dot current">2</div>
+                <div class="tl-content">
+                    <div class="tl-label">Inspection Scheduled</div>
+                    <div class="tl-meta">Our team will visit within 24 hours</div>
+                </div>
+            </div>
+        }
+
+        @if (quotation != null)
+        {
+            <div class="tl-item">
+                <div class="tl-dot done">✓</div>
+                <div class="tl-content">
+                    <div class="tl-label">Quotation — PKR @quotation.EstimatedCost.ToString("N0")</div>
+                    <div class="tl-meta">Estimated @quotation.EstimatedTimeHours hours · Status: @quotation.CustomerApproval</div>
+                </div>
+            </div>
+        }
+        else if (inspection != null)
+        {
+            <div class="tl-item">
+                <div class="tl-dot current">3</div>
+                <div class="tl-content">
+                    <div class="tl-label">Quotation Being Prepared</div>
+                    <div class="tl-meta">We are calculating the cost estimate</div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="tl-item">
+                <div class="tl-dot pending">3</div>
+                <div class="tl-content">
+                    <div class="tl-label pending">Quotation</div>
+                    <div class="tl-meta">Pending inspection</div>
+                </div>
+            </div>
+        }
+
+        @if (dispatch != null)
+        {
+            <div class="tl-item">
+                <div class="tl-dot done">✓</div>
+                <div class="tl-content">
+                    <div class="tl-label">Workers Dispatched</div>
+                    <div class="tl-meta">@(dispatch.Worker1?.FullName ?? "—") & @(dispatch.Worker2?.FullName ?? "—") · @dispatch.ScheduledDate.ToString("MMM dd") at @dispatch.ScheduledTime.ToString(@"hh\:mm")</div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="tl-item">
+                <div class="tl-dot pending">4</div>
+                <div class="tl-content">
+                    <div class="tl-label pending">Dispatch</div>
+                    <div class="tl-meta">Workers will be assigned after quotation approval</div>
+                </div>
+            </div>
+        }
+
+        @if (payment != null)
+        {
+            <div class="tl-item">
+                <div class="tl-dot done">✓</div>
+                <div class="tl-content">
+                    <div class="tl-label">Job Completed & Paid</div>
+                    <div class="tl-meta">PKR @payment.Amount.ToString("N0") · @payment.PaymentMethod · Warranty: @payment.WarrantyDays days</div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="tl-item">
+                <div class="tl-dot pending">5</div>
+                <div class="tl-content">
+                    <div class="tl-label pending">Completion & Payment</div>
+                    <div class="tl-meta">Pay only after the job is done to your satisfaction</div>
+                </div>
+            </div>
+        }
+
+    </div>
+
+    @if (quotation != null)
+    {
+        <div class="info-card">
+            <div class="info-card-title">Quotation Details</div>
+            <div class="info-row"><div class="info-key">Estimated Cost</div><div class="info-val" style="color:var(--primary);font-size:18px">PKR @quotation.EstimatedCost.ToString("N0")</div></div>
+            <div class="info-row"><div class="info-key">Estimated Time</div><div class="info-val">@quotation.EstimatedTimeHours hours</div></div>
+            <div class="info-row"><div class="info-key">Status</div><div class="info-val">@quotation.CustomerApproval</div></div>
+            @if (quotation.Notes != null)
+            {
+                <div class="info-row"><div class="info-key">Notes</div><div class="info-val">@quotation.Notes</div></div>
+            }
+        </div>
+    }
+
+    @if (payment != null)
+    {
+        <a asp-action="Invoice" asp-route-id="@payment.PaymentId" class="invoice-btn">
+            ⬇ Download Invoice — @payment.InvoiceNumber
+        </a>
+    }
+
+</div>
+
+</body>
+</html>

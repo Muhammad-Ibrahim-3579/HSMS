@@ -1,0 +1,82 @@
+﻿@model List<HSMS.Models.Customer>
+
+@{
+    ViewData["Title"] = "Customers";
+    ViewData["Subtitle"] = "Customer registry · Search and manage records";
+    ViewData["ActivePage"] = "Customers";
+}
+
+@section TopbarActions {
+    <a asp-action="Create" class="btn btn-accent">+ Add Customer</a>
+}
+
+<div class="search-bar">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="searchInput" placeholder="Search by name, phone, area, city…" onkeyup="searchTable()">
+</div>
+
+<div class="table-wrap">
+    <table class="data-table" id="customerTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Phone</th>
+                <th>WhatsApp</th>
+                <th>Area</th>
+                <th>City</th>
+                <th>Registered</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="8">
+                        <div class="empty">
+                            <div class="empty-icon">👤</div>
+                            No customers yet. Add your first customer.
+                        </div>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        
+                            <td class="mono">C-@c.CustomerId.ToString().PadLeft(3, '0')</td>
+                        <td style="font-weight:600">@c.FullName</td>
+                        <td class="mono">@c.PhoneNumber</td>
+                        <td class="mono">@(c.WhatsappNumber ?? "—")</td>
+                        <td>@(c.Area ?? "—")</td>
+                        <td>@c.City</td>
+                       
+                        <td class="mono">@c.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            <div style="display:flex;gap:6px">
+                                <a asp-action="Edit" asp-route-id="@c.CustomerId" class="btn btn-sm">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@c.CustomerId" class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Delete this customer?')">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        function searchTable() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#customerTable tbody tr');
+            rows.forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+    </script>
+}

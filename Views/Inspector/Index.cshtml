@@ -1,0 +1,85 @@
+﻿@model List<HSMS.Models.Inspector>
+
+@{
+    ViewData["Title"] = "Inspectors";
+    ViewData["Subtitle"] = "Inspection team management";
+    ViewData["ActivePage"] = "Inspectors";
+}
+
+@section TopbarActions {
+    <a asp-action="Create" class="btn btn-accent">+ Add Inspector</a>
+}
+
+<div class="search-bar">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="searchInput" placeholder="Search by name, specialization…" onkeyup="searchTable()">
+</div>
+
+<div class="table-wrap">
+    <table class="data-table" id="inspectorTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Phone</th>
+                <th>Specialization</th>
+                <th>Availability</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="6">
+                        <div class="empty">
+                            <div class="empty-icon">🔍</div>
+                            No inspectors yet. Add your first inspector.
+                        </div>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var i in Model)
+                {
+                    <tr>
+                        <td class="mono">I-@i.InspectorId.ToString().PadLeft(3, '0')</td>
+                        <td style="font-weight:600">@i.FullName</td>
+                        <td class="mono">@i.PhoneNumber</td>
+                        <td>@i.Specialization</td>
+                        <td>
+                            @if (i.IsAvailable)
+                            {
+                                <span class="badge badge-active">Available</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-pending">On Visit</span>
+                            }
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:6px">
+                                <a asp-action="Edit" asp-route-id="@i.InspectorId" class="btn btn-sm">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@i.InspectorId"
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Delete this inspector?')">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        function searchTable() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('#inspectorTable tbody tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+    </script>
+}

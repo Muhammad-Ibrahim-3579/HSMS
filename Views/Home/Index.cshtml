@@ -1,0 +1,69 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Subtitle"] = "Overview · All systems operational";
+    ViewData["ActivePage"] = "Dashboard";
+}
+
+@section TopbarActions {
+    <a asp-controller="ServiceRequest" asp-action="Create" class="btn btn-accent">+ New Request</a>
+}
+
+<div class="stats-grid">
+    <div class="stat-card" style="--accent-color:var(--layer1)">
+        <div class="stat-icon">◈</div>
+        <div class="stat-label">Total Requests</div>
+        <div class="stat-value" style="color:var(--layer1)">@ViewBag.TotalRequests</div>
+        <div class="stat-delta">All time</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--warning)">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" style="color:var(--warning)">@ViewBag.PendingRequests</div>
+        <div class="stat-delta">Awaiting inspection</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--layer4)">
+        <div class="stat-icon">👷</div>
+        <div class="stat-label">Available Workers</div>
+        <div class="stat-value" style="color:var(--layer4)">@ViewBag.AvailableWorkers / @ViewBag.TotalWorkers</div>
+        <div class="stat-delta">Ready for dispatch</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--layer7)">
+        <div class="stat-icon">₨</div>
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value" style="color:var(--layer7)">@ViewBag.TotalPayments.ToString("N0")</div>
+        <div class="stat-delta">PKR collected</div>
+    </div>
+</div>
+
+<div class="section-header">
+    <div class="section-title">Recent Requests</div>
+    <a asp-controller="ServiceRequest" asp-action="Index" class="btn btn-sm">View all →</a>
+</div>
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Category</th>
+                <th>Problem</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in ViewBag.RecentRequests)
+            {
+                <tr>
+                    <td class="mono">REQ-@r.RequestId.ToString().PadLeft(4, '0')</td>
+                    <td style="font-weight:600">@(r.Customer?.FullName ?? "—")</td>
+                    <td>@(r.Category?.CategoryName ?? "—")</td>
+                    <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)">@r.ProblemDescription</td>
+                    <td><span class="badge badge-pending">@r.Status</span></td>
+                    <td class="mono">@r.RequestDate.ToString("yyyy-MM-dd")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

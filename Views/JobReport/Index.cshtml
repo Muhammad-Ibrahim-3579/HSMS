@@ -1,0 +1,63 @@
+﻿@model List<HSMS.Models.JobReport>
+
+@{
+    ViewData["Title"] = "Execution";
+    ViewData["Subtitle"] = "Job completion reporting · Quality control";
+    ViewData["ActivePage"] = "Execution";
+}
+
+@section TopbarActions {
+    <a asp-action="Create" class="btn btn-accent">+ File Job Report</a>
+}
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Dispatch</th>
+                <th>Worker 1</th>
+                <th>Work Done</th>
+                <th>Time (min)</th>
+                <th>QC Method</th>
+                <th>QC Result</th>
+                <th>Completed</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="9"><div class="empty"><div class="empty-icon">⚡</div>No job reports yet.</div></td></tr>
+            }
+            else
+            {
+                @foreach (var j in Model)
+                {
+                    <tr>
+                        <td class="mono">JOB-@j.JobId.ToString().PadLeft(4, '0')</td>
+                        <td class="mono">DS-@j.DispatchId.ToString().PadLeft(3, '0')</td>
+                        <td style="font-weight:600">@(j.Dispatch?.Worker1?.FullName ?? "—")</td>
+                        <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)">@j.WorkDone</td>
+                        <td class="mono">@j.TimeTakenMinutes</td>
+                        <td>@j.QcMethod</td>
+                        <td>
+                            @if (j.QcResult == "Passed")
+                            {
+                                <span class="badge badge-active">Passed</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-cancelled">Failed</span>
+                            }
+                        </td>
+                        <td class="mono">@j.CompletedAt.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@j.JobId" class="btn btn-sm">Edit</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
