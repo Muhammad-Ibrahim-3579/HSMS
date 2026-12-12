@@ -505,5 +505,105 @@
     </div>
 
     @await RenderSectionAsync("Scripts", required: false)
+    <!-- ADMIN CHAT WIDGET -->
+<div id="adminChatBtn" onclick="toggleAdminChat()" style="
+    position:fixed;bottom:28px;right:28px;
+    width:52px;height:52px;border-radius:14px;
+    background:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;cursor:pointer;
+    box-shadow:0 8px 24px rgba(232,255,90,0.3);
+    z-index:1000;transition:all 0.2s;"
+    title="AI Assistant">🤖</div>
+
+<div id="adminChatBox" style="
+    display:none;position:fixed;bottom:92px;right:28px;
+    width:380px;
+    background:var(--card);
+    border:1px solid var(--border2, #353840);
+    border-radius:16px;overflow:hidden;
+    box-shadow:0 24px 64px rgba(0,0,0,0.6);
+    z-index:1000;flex-direction:column;">
+
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface)">
+        <div>
+            <div style="font-size:14px;font-weight:700;color:var(--text)">⚡ HSMS Admin AI</div>
+            <div style="font-size:11px;color:var(--muted);font-family:var(--mono)">Powered by Gemini · Live system data</div>
+        </div>
+        <div onclick="toggleAdminChat()" style="color:var(--muted);cursor:pointer;font-size:16px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--card)">✕</div>
+    </div>
+
+    <div id="adminChatMessages" style="
+        height:320px;overflow-y:auto;padding:16px;
+        background:var(--bg);display:flex;flex-direction:column;gap:10px;">
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:10px 10px 10px 4px;padding:10px 14px;font-size:12px;color:var(--text);max-width:90%">
+            🤖 Hello Admin! I have access to live system data. Ask me about pending orders, worker assignments, revenue, or operational guidance.
+        </div>
+    </div>
+
+    <div style="padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;background:var(--surface)">
+        <input id="adminChatInput" type="text"
+            placeholder="Ask about orders, workers, revenue…"
+            onkeydown="if(event.key==='Enter')sendAdminMessage()"
+            style="flex:1;background:var(--bg);border:1px solid var(--border2,#353840);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--text);outline:none;font-family:var(--font)">
+        <button onclick="sendAdminMessage()" style="
+            background:var(--accent);border:none;border-radius:8px;
+            padding:9px 14px;color:var(--bg);font-size:13px;
+            font-weight:700;cursor:pointer;font-family:var(--font);">→</button>
+    </div>
+</div>
+
+<script>
+function toggleAdminChat() {
+    const box = document.getElementById('adminChatBox');
+    const isOpen = box.style.display === 'flex';
+    box.style.display = isOpen ? 'none' : 'flex';
+}
+
+function addAdminMessage(text, isUser) {
+    const msgs = document.getElementById('adminChatMessages');
+    const div = document.createElement('div');
+    div.style.cssText = isUser
+        ? 'background:var(--accent);border-radius:10px 10px 4px 10px;padding:10px 14px;font-size:12px;color:var(--bg);max-width:85%;align-self:flex-end;margin-left:auto;font-weight:600'
+        : 'background:var(--card);border:1px solid var(--border);border-radius:10px 10px 10px 4px;padding:10px 14px;font-size:12px;color:var(--text);max-width:90%';
+    div.textContent = text;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addAdminTyping() {
+    const msgs = document.getElementById('adminChatMessages');
+    const div = document.createElement('div');
+    div.id = 'adminTyping';
+    div.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--muted);width:fit-content';
+    div.textContent = '● ● ●';
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function sendAdminMessage() {
+    const input = document.getElementById('adminChatInput');
+    const message = input.value.trim();
+    if (!message) return;
+
+    addAdminMessage(message, true);
+    input.value = '';
+    addAdminTyping();
+
+    try {
+        const response = await fetch('/Chat/AdminAsk', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message })
+        });
+        const data = await response.json();
+        document.getElementById('adminTyping')?.remove();
+        addAdminMessage(data.reply, false);
+    } catch {
+        document.getElementById('adminTyping')?.remove();
+        addAdminMessage('Assistant unavailable. Please try again.', false);
+    }
+}
+</script>
 </body>
 </html>
